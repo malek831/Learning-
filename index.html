@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mr Malek English World</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Fredoka',sans-serif;
+  background:linear-gradient(180deg,#b3ecff,#ffffff);
+}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  padding:15px;
+  background:white;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+  color:#ff7b00;
+}
+
+.btn{
+  padding:8px 12px;
+  background:#222;
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* SCREENS */
+.screen{display:none;}
+.active{display:block;}
+
+/* CHARACTER SELECT */
+.charBox{
+  text-align:center;
+  padding:30px;
+}
+
+.charSelect{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.card{
+  width:120px;
+  height:140px;
+  background:white;
+  border-radius:15px;
+  cursor:pointer;
+  padding:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* simple characters */
+.face{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:#ffd6a5;
+  margin:auto;
+  position:relative;
+}
+
+.boy{background:#4dabf7;}
+.girl{background:#ff8fab;}
+.teacher{background:#7b2cbf;}
+
+.label{
+  margin-top:10px;
+}
+
+/* WORLD MAP */
+.map{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+  padding:20px;
+}
+
+.node{
+  width:120px;
+  padding:15px;
+  border-radius:15px;
+  background:#00b3ff;
+  color:white;
+  text-align:center;
+  cursor:pointer;
+}
+
+.locked{
+  background:#aaa;
+}
+
+/* GAME */
+.game{
+  max-width:700px;
+  margin:auto;
+  text-align:center;
+  padding:20px;
+}
+
+.word{
+  font-size:40px;
+}
+
+.item{
+  display:inline-block;
+  padding:10px;
+  margin:5px;
+  background:#00b3ff;
+  color:white;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.streak{
+  background:#ff7b00;
+  color:white;
+  padding:8px 12px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">English World</div>
+<div class="streak">Streak <span id="streak">0</span></div>
+</header>
+
+<!-- ================= CHARACTER SCREEN ================= -->
+<div id="charScreen" class="screen active charBox">
+<h2>Choose Character</h2>
+
+<div class="charSelect">
+  <div class="card" onclick="selectChar('boy')">
+    <div class="face boy"></div>
+    <div class="label">Boy</div>
+  </div>
+
+  <div class="card" onclick="selectChar('girl')">
+    <div class="face girl"></div>
+    <div class="label">Girl</div>
+  </div>
+
+  <div class="card" onclick="selectChar('teacher')">
+    <div class="face teacher"></div>
+    <div class="label">Teacher</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ================= WORLD MAP ================= -->
+<div id="mapScreen" class="screen map">
+
+<h2>World Map</h2>
+
+<div class="node" onclick="startLevel(0)">Level 1</div>
+<div class="node" onclick="startLevel(1)">Level 2</div>
+<div class="node locked">Level 3 (Locked)</div>
+
+</div>
+
+<!-- ================= GAME ================= -->
+<div id="gameScreen" class="screen game">
+
+<div class="word" id="word">---</div>
+<div id="area"></div>
+
+<button class="btn" onclick="backMap()">Back</button>
+
+</div>
+
+<script>
+
+let streak=0;
+let selectedChar="";
+let level=0;
+
+const data=[
+  {en:"DOG",ar:"كلب"},
+  {en:"CAT",ar:"قطة"},
+  {en:"CAR",ar:"سيارة"}
+];
+
+/* ================= NAVIGATION ================= */
+
+function show(screen){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(screen).classList.add("active");
+}
+
+/* ================= CHARACTER ================= */
+
+function selectChar(c){
+  selectedChar=c;
+  show("mapScreen");
+}
+
+/* ================= LEVEL ================= */
+
+function startLevel(l){
+  level=l;
+  show("gameScreen");
+  loadGame();
+}
+
+function backMap(){
+  show("mapScreen");
+}
+
+/* ================= GAME ENGINE ================= */
+
+function loadGame(){
+
+  let d=data[level % data.length];
+  document.getElementById("word").innerText=d.en;
+
+  document.getElementById("area").innerHTML=`
+    <p>Choose meaning</p>
+    <div class="item" onclick="check('${d.ar}')">${d.ar}</div>
+    <div class="item">كتاب</div>
+    <div class="item">موزة</div>
+  `;
+}
+
+function check(a){
+  if(a===data[level%data.length].ar){
+    streak++;
+    document.getElementById("streak").innerText=streak;
+    setTimeout(loadGame,800);
+  }
+}
+
+</script>
+
+</body>
+</html>
